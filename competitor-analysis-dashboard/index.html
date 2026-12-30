@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Oleo+Script&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Public Sans',sans-serif;color:#333;background:#6b7a6e}
+#page{max-width:640px;margin:0 auto;background:linear-gradient(200deg,#3f5a5a,#8d7626 70%,#d3ae37) center/cover}
+h1{font-family:'Luckiest Guy',cursive;font-weight:400;color:#fff;background:#8d7626;text-align:center;font-size:clamp(28px,8.5vw,52px);line-height:1.15;padding:22px 14px 16px;text-shadow:3px 3px 0 rgba(0,0,0,.35);overflow-wrap:anywhere}
+main{padding:14px;display:grid;gap:12px;grid-template-columns:2fr 3fr}
+.card{background:#fff;border:1px solid #555;border-radius:28px;padding:18px}
+.wide{grid-column:1/-1}
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.hero .txt{flex:1 1 220px}
+.hero img{flex:1 1 180px;min-width:0;max-width:100%;border-radius:12px}
+h2{font-family:'Oleo Script',cursive;font-weight:400;font-size:clamp(40px,11vw,62px);line-height:1.05;color:#fff;-webkit-text-stroke:2px #111;text-shadow:3px 3px 0 #8d7626;margin-bottom:10px}
+p{font-size:15px;line-height:1.45}
+.in{background:#d3ae37}
+.in .big{font-weight:800;font-size:clamp(24px,6.5vw,34px);color:#000;line-height:1.2}
+.status{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.status img{max-width:100%}
+.status b{font-size:18px}
+.script{font-family:'Oleo Script',cursive;font-size:clamp(24px,7vw,34px);color:#000}
+h3{font-family:'Luckiest Guy',cursive;font-weight:400;font-size:clamp(23px,6.5vw,38px);color:#000;line-height:1.2;margin-bottom:8px}
+.intro p{font-size:13px}
+input[type=text],input[type=email],textarea{width:100%;font:600 16px 'Public Sans',sans-serif;background:#e6ca7c;border:3px solid #8d7626;border-radius:30px;padding:12px 18px;margin-bottom:12px;color:#222}
+textarea{min-height:130px;resize:vertical;border-radius:26px}
+::placeholder{color:#555}
+label.ok{display:flex;gap:10px;font-size:12px;line-height:1.4;margin-bottom:14px}
+label.ok input{width:22px;height:22px;flex:none;accent-color:#8d7626}
+button{width:100%;font:800 19px 'Public Sans',sans-serif;color:#fff;background:#8d7626;border:0;border-radius:30px;padding:15px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+button:disabled{opacity:.7}
+#msg{color:#a11;font-size:14px;text-align:center;margin-top:10px}
+.trap{position:absolute;left:-9999px}
+.hide,img[src=""]{display:none!important}
+@media(max-width:480px){main{grid-template-columns:1fr}.status img{max-width:150px}}
+</style>
+</head>
+<body>
+<div id="page">
+<? if (!resource) { ?>
+  <h1>This waiting list link is not valid</h1>
+<? } else { ?>
+  <h1 id="title">Join the waiting list for early bird access to <?= resource.name ?></h1>
+  <main>
+    <section class="card wide hero before">
+      <div class="txt">
+        <h2>It&rsquo;s Almost Ready!</h2>
+        <p>We&rsquo;re putting the finishing touches on <b><?= resource.name ?></b>, and it&rsquo;ll be ready within <b><?= resource.readyIn ?>!</b></p>
+        <p>But we&rsquo;re not just asking you to wait. We&rsquo;d love to understand your needs, challenges and the tools you use so we can make the resource more relevant and practical for you in particular.</p>
+      </div>
+      <img src="<?= images.desk ?>" alt="">
+    </section>
+    <section class="card wide hero in after hide">
+      <div class="txt">
+        <h2>You&rsquo;re In!</h2>
+        <p class="big">Something Useful is Coming Your Way! Watch Your Email</p>
+      </div>
+      <img src="<?= images.hands ?>" alt="">
+    </section>
+
+    <section class="card status before">
+      <img src="<?= images.brief ?>" alt="">
+      <b>We&rsquo;re Working on It!</b>
+    </section>
+    <section class="card status after hide">
+      <img src="<?= images.stamp ?>" alt="">
+      <span class="script">Submitted</span>
+      <span>We&rsquo;re On It</span>
+    </section>
+
+    <section class="card intro">
+      <h3>Secure your access here:</h3>
+      <p>Join the waiting list, complete a short questionnaire, and help us make what we&rsquo;re building even better. Your solution is almost ready!</p>
+    </section>
+
+    <form class="card wide" id="form">
+      <input type="text" name="name" placeholder="Your name" maxlength="80" required>
+      <input type="email" name="email" placeholder="Email" maxlength="150" required>
+      <textarea name="needs" maxlength="2000" placeholder="Tell us about your goals, current challenges, expectations, or any specific needs you'd like this resource to address. Feel free to share anything you think would help us make it more useful to you."></textarea>
+      <input type="text" name="website" class="trap" tabindex="-1" autocomplete="off">
+      <label class="ok"><input type="checkbox" name="consent" required><span>By submitting, you agree to receive our email newsletter, including product updates, early-access announcements and relevant resources. You also consent to our using your responses to inform and improve this resource. You can unsubscribe from our emails at any time.</span></label>
+      <button id="btn" type="submit">Join the Waiting List</button>
+      <div id="msg" role="alert"></div>
+    </form>
+  </main>
+<? } ?>
+</div>
+<script>
+var RESOURCE_ID = <?!= JSON.stringify(resource ? resource.id : '').replace(/</g, '\\u003c') ?>;
+var BG = <?!= JSON.stringify(images.background).replace(/</g, '\\u003c') ?>;
+var page = document.getElementById('page');
+if (BG) page.style.backgroundImage = 'url("' + BG + '")';
+
+function tell(extra) {
+  var m = { litdomHeight: page.offsetHeight };
+  if (extra) m.litdomTop = true;
+  window.top.postMessage(m, '*');
+}
+window.addEventListener('load', function () { tell(); });
+if (window.ResizeObserver) new ResizeObserver(function () { tell(); }).observe(page);
+
+var form = document.getElementById('form');
+if (form) form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var btn = document.getElementById('btn'), msg = document.getElementById('msg');
+  btn.disabled = true; btn.textContent = 'Joining...'; msg.textContent = '';
+  function fail(text) { btn.disabled = false; btn.textContent = 'Join the Waiting List'; msg.textContent = text; }
+  google.script.run
+    .withSuccessHandler(function (r) {
+      if (!r.ok) return fail(r.message);
+      document.getElementById('title').textContent = 'Your access is secured!';
+      document.querySelectorAll('.before').forEach(function (el) { el.classList.add('hide'); });
+      document.querySelectorAll('.after').forEach(function (el) { el.classList.remove('hide'); });
+      btn.textContent = "You're on the list \u2713";
+      window.scrollTo(0, 0); tell(true);
+    })
+    .withFailureHandler(function () { fail('Something went wrong. Please try again.'); })
+    .joinWaitlist({
+      resourceId: RESOURCE_ID, name: form.elements.name.value, email: form.elements.email.value,
+      needs: form.elements.needs.value, consent: form.elements.consent.checked, website: form.elements.website.value
+    });
+});
+</script>
+</body>
+</html>
