@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a Stronger Brand with AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--gold:#d1ad36;--dark:#8c7424;--ink:#0b0b0b}
+  body{font-family:Montserrat,Arial,sans-serif;color:var(--ink);min-height:100vh;
+    background:linear-gradient(135deg,#fbfaf6,#e9e0cb 60%,#cdbb94) fixed}
+  body{background:linear-gradient(90deg,#fffd,#fff6),url("background.jpg") center/cover,#e9e0cb}
+  .wrap{max-width:1200px;margin:auto;padding:24px 20px 40px}
+  .top{display:flex;justify-content:flex-end}
+  .brand{background:var(--gold);color:#fff;font-weight:800;border-radius:12px;padding:8px 20px}
+  main{display:grid;gap:28px;margin-top:20px}
+  h1{font-weight:300;font-size:clamp(28px,4.4vw,52px);line-height:1.2}
+  h1 strong{display:block;font-weight:800;font-size:clamp(46px,7vw,92px);line-height:1.05;
+    margin-top:8px;text-shadow:0 0 3px #f6d98c,0 0 2px #f6d98c}
+  .sub{margin-top:16px;font-size:clamp(16px,2vw,22px);font-weight:700;color:#6f5a12;max-width:560px}
+  form{margin-top:24px;max-width:620px;display:grid;gap:14px}
+  input,select{width:100%;font:700 17px Montserrat,Arial,sans-serif;background:var(--gold);color:var(--ink);
+    border:2px solid var(--ink);border-radius:40px;padding:16px 24px;appearance:none;-webkit-appearance:none}
+  input::placeholder{color:var(--ink)}
+  .sel{position:relative}
+  .sel:after{content:"▼";position:absolute;right:24px;top:50%;transform:translateY(-50%);pointer-events:none}
+  button{font:italic 800 19px Montserrat,Arial,sans-serif;background:var(--gold);color:var(--ink);
+    border:0;border-radius:16px;padding:18px 28px;cursor:pointer;box-shadow:0 6px 16px #0003}
+  button:disabled{opacity:.6}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  .note{font-size:12px;color:#4a4a4a}
+  .err{color:#a40000;font-weight:700;font-size:14px;min-height:18px}
+  .art{position:relative;width:min(100%,460px);margin:auto}
+  .hex{aspect-ratio:1/.93;border-radius:48px;background:url("side.jpg") center/cover,#2b2617;
+    clip-path:polygon(25% 0,75% 0,96% 18%,100% 50%,96% 82%,75% 100%,25% 100%,4% 82%,0 50%,4% 18%)}
+  .dot{position:absolute;left:0;bottom:8%;width:20%;aspect-ratio:1;border-radius:50%;background:var(--dark)}
+  @media(min-width:900px){
+    main{grid-template-columns:1.25fr 1fr;align-items:center;margin-top:8px}
+    .submit{justify-self:end}
+  }
+  .veil{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}
+  .veil.open{display:flex}
+  .box{position:relative;background:#fff;border-top:8px solid var(--gold);border-radius:20px;
+    padding:32px 24px 24px;width:100%;max-width:420px;text-align:center;display:grid;gap:14px}
+  .box h2{font-size:22px}
+  #chat{color:var(--ink);font-weight:800}
+  .x{position:absolute;right:10px;top:8px;background:none;box-shadow:none;padding:6px 10px}
+  .plain{background:#fff;border:2px solid var(--gold);font-size:16px;padding:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand" id="brand">Litdom</span></div>
+  <main>
+    <section>
+      <h1>Build a Stronger Brand with AI:<strong>Prompt &amp; Chat Project</strong></h1>
+      <p class="sub">Plan, Understand &amp; Strengthen your brand’s visuals right from foundation with AI</p>
+      <form id="form">
+        <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+        <div class="sel"><select id="ai" aria-label="Preferred AI" required>
+          <option value="">Preferred AI</option>
+        </select></div>
+        <p class="note">We’ll email your prompt and occasional updates. Unsubscribe any time.</p>
+        <p class="err" id="err" role="alert"></p>
+        <button class="submit" id="go" type="submit">Download Prompt</button>
+      </form>
+    </section>
+    <div class="art" aria-hidden="true"><div class="hex" id="side"></div><div class="dot"></div></div>
+  </main>
+</div>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="title">
+  <div class="box">
+    <button class="x" type="button" id="close" aria-label="Close">✕</button>
+    <h2 id="title"></h2>
+    <p id="msg"></p>
+    <a id="chat" target="_blank" rel="noopener" hidden>Open the chat</a>
+    <button type="button" id="download">Download Prompt</button>
+    <button type="button" class="plain" id="copy">Copy Prompt</button>
+  </div>
+</div>
+
+<script>
+  // PASTE YOUR APPS SCRIPT LINK BETWEEN THE QUOTES (it ends in /exec)
+  var SCRIPT_URL = 'PASTE_YOUR_LINK_HERE';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var prompt_ = '';
+
+  function api(options) {
+    return fetch(SCRIPT_URL, options).then(function (r) { return r.json(); })
+      .then(function (d) { if (d.error) throw new Error(d.error); return d; });
+  }
+
+  api().then(function (d) {
+    d.ais.forEach(function (a) { $('ai').add(new Option(a, a)); });
+    if (!d.ais.length) $('err').textContent = 'No prompts added yet.';
+  }).catch(function () { $('err').textContent = 'Could not load. Please refresh.'; });
+
+  function busy(on) { $('go').disabled = on; $('go').textContent = on ? 'Sending…' : 'Download Prompt'; }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('err').textContent = '';
+    busy(true);
+    api({ method: 'POST', body: JSON.stringify({ email: $('email').value, ai: $('ai').value }) })
+      .then(function (r) {
+        busy(false);
+        prompt_ = r.prompt;
+        $('chat').hidden = !r.link;
+        if (r.link) $('chat').href = r.link;
+        $('title').textContent = r.sent ? 'Prompt sent to your email\u00a0✓' : 'We couldn’t send the email';
+        $('msg').textContent = r.sent
+          ? 'Check your inbox, Promotions and Spam. Not there? Get it here.'
+          : 'No problem. Download your prompt here.';
+        $('copy').textContent = 'Copy Prompt';
+        $('veil').classList.add('open');
+        $('download').focus();
+      })
+      .catch(function (x) { busy(false); $('err').textContent = x.message || 'Please try again.'; });
+  });
+
+  $('close').onclick = function () { $('veil').classList.remove('open'); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('close').onclick(); });
+
+  $('download').onclick = function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([prompt_], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'brand-prompt.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+
+  $('copy').onclick = function () {
+    var t = document.createElement('textarea');
+    t.value = prompt_; document.body.appendChild(t); t.select();
+    var ok = document.execCommand('copy'); t.remove();
+    $('copy').textContent = ok ? 'Copied ✓' : 'Copy failed. Use Download';
+  };
+</script>
+</body>
+</html>
